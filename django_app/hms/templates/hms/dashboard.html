@@ -1,0 +1,59 @@
+{% extends "hms/base.html" %}
+{% block content %}
+<h2 class="mb-4">GMHC Dashboard</h2>
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-bg-primary"><div class="card-body"><h5>Patients</h5><h2>{{ total_patients }}</h2></div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-success"><div class="card-body"><h5>Active Doctors</h5><h2>{{ total_doctors }}</h2></div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-warning"><div class="card-body"><h5>Scheduled Appts</h5><h2>{{ scheduled_appointments }}</h2></div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-dark"><div class="card-body"><h5>Paid Revenue</h5><h2>Rs. {{ total_revenue }}</h2></div></div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header fw-bold">Recent Appointments (PostgreSQL)</div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0">
+                    <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for a in recent_appointments %}
+                        <tr>
+                            <td>{{ a.patient.full_name }}</td>
+                            <td>{{ a.doctor.full_name }}</td>
+                            <td>{{ a.appointment_date }}</td>
+                            <td>{{ a.appointment_time }}</td>
+                            <td><span class="badge bg-secondary">{{ a.status }}</span></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-center">No appointments found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header fw-bold">Top Symptoms (MongoDB Aggregation)</div>
+            <ul class="list-group list-group-flush">
+                {% for s in top_symptoms %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ s.0|default:s }}</span>
+                        <span class="badge bg-primary rounded-pill">{{ s.count }}</span>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-muted">Connect MongoDB Atlas to view live aggregation.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "hms/base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header fw-bold">Register New Patient</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input name="full_name" class="form-control mb-2" placeholder="Full Name" required>
+                    <input name="giki_id" class="form-control mb-2" placeholder="GIKI ID (e.g. 2024335)" required>
+                    <select name="patient_type" class="form-select mb-2" required>
+                        <option value="Student">Student</option>
+                        <option value="Faculty">Faculty</option>
+                        <option value="Staff">Staff</option>
+                    </select>
+                    <select name="gender" class="form-select mb-2" required>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <input type="date" name="date_of_birth" class="form-control mb-2" required>
+                    <input name="blood_group" class="form-control mb-2" placeholder="Blood Group (e.g. O+)">
+                    <input name="phone" class="form-control mb-2" placeholder="Phone" required>
+                    <input type="email" name="email" class="form-control mb-2" placeholder="Email">
+                    <textarea name="address" class="form-control mb-2" placeholder="Address"></textarea>
+                    <button class="btn btn-primary w-100">Register Patient</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header fw-bold">Registered Patients</div>
+            <table class="table table-hover mb-0">
+                <thead><tr><th>GIKI ID</th><th>Name</th><th>Type</th><th>Blood</th><th>Phone</th><th>Action</th></tr></thead>
+                <tbody>
+                {% for p in patients %}
+                    <tr>
+                        <td>{{ p.giki_id }}</td>
+                        <td>{{ p.full_name }}</td>
+                        <td>{{ p.patient_type }}</td>
+                        <td>{{ p.blood_group|default:"-" }}</td>
+                        <td>{{ p.phone }}</td>
+                        <td><a href="{% url 'patient_detail' p.patient_id %}" class="btn btn-sm btn-outline-primary">View History</a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

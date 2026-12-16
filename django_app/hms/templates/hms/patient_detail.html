@@ -1,0 +1,47 @@
+{% extends "hms/base.html" %}
+{% block content %}
+<h3>{{ patient.full_name }} ({{ patient.giki_id }})</h3>
+<p class="text-muted">{{ patient.patient_type }} | {{ patient.gender }} | Blood Group: {{ patient.blood_group|default:"N/A" }} | Phone: {{ patient.phone }}</p>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header fw-bold">PostgreSQL Consultations</div>
+            <ul class="list-group list-group-flush">
+                {% for c in consultations %}
+                    <li class="list-group-item">
+                        <strong>{{ c.diagnosis }}</strong> ({{ c.doctor.full_name }})<br>
+                        <small class="text-muted">{{ c.consultation_date }} | Plan: {{ c.treatment_plan }}</small>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item">No consultations recorded.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header fw-bold">MongoDB Clinical Notes & Medical History</div>
+            <div class="card-body">
+                {% if mongo_error %}
+                    <div class="alert alert-warning">MongoDB: {{ mongo_error }}</div>
+                {% endif %}
+                {% if mongo_history %}
+                    <p><strong>Allergies:</strong> {{ mongo_history.allergies|join:", "|default:"None" }}</p>
+                    <p><strong>Chronic Conditions:</strong> {{ mongo_history.chronic_conditions|join:", "|default:"None" }}</p>
+                {% endif %}
+                <hr>
+                {% for n in mongo_notes %}
+                    <div class="mb-2">
+                        <strong>Symptoms:</strong> {{ n.symptoms|join:", " }}<br>
+                        <strong>Vitals:</strong> Temp {{ n.vitals.temperature_f }}F, BP {{ n.vitals.blood_pressure }}, HR {{ n.vitals.heart_rate_bpm }} bpm<br>
+                        <small>{{ n.clinical_notes }}</small>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">No MongoDB notes found.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

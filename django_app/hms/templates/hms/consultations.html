@@ -1,0 +1,55 @@
+{% extends "hms/base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header fw-bold">Record Consultation (PostgreSQL + MongoDB)</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <select name="appointment_id" class="form-select mb-2">
+                        <option value="">-- Walk-in (No Appointment) --</option>
+                        {% for a in scheduled_appts %}<option value="{{ a.appointment_id }}">#{{ a.appointment_id }} - {{ a.patient.full_name }} ({{ a.doctor.full_name }})</option>{% endfor %}
+                    </select>
+                    <select name="patient_id" class="form-select mb-2" required>
+                        {% for p in patients %}<option value="{{ p.patient_id }}">{{ p.full_name }}</option>{% endfor %}
+                    </select>
+                    <select name="doctor_id" class="form-select mb-2" required>
+                        {% for d in doctors %}<option value="{{ d.doctor_id }}">{{ d.full_name }}</option>{% endfor %}
+                    </select>
+                    <input name="diagnosis" class="form-control mb-2" placeholder="Diagnosis (PostgreSQL)" required>
+                    <textarea name="treatment_plan" class="form-control mb-2" placeholder="Treatment Plan (PostgreSQL)" required></textarea>
+                    <input name="symptoms" class="form-control mb-2" placeholder="Symptoms comma-separated (MongoDB)">
+                    <div class="row g-2 mb-2">
+                        <div class="col"><input name="temperature_f" class="form-control" value="98.6" placeholder="Temp F"></div>
+                        <div class="col"><input name="blood_pressure" class="form-control" value="120/80" placeholder="BP"></div>
+                        <div class="col"><input name="heart_rate_bpm" class="form-control" value="75" placeholder="HR"></div>
+                    </div>
+                    <textarea name="clinical_notes" class="form-control mb-2" placeholder="Detailed Clinical Notes (MongoDB)"></textarea>
+                    <input name="lab_recommendations" class="form-control mb-2" placeholder="Lab Tests comma-separated (MongoDB)">
+                    <button class="btn btn-success w-100">Save Consultation</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header fw-bold">Consultation Records</div>
+            <table class="table table-hover mb-0">
+                <thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Diagnosis</th><th>MongoDB ID</th></tr></thead>
+                <tbody>
+                {% for c in consultations %}
+                    <tr>
+                        <td>#{{ c.consultation_id }}</td>
+                        <td>{{ c.patient.full_name }}</td>
+                        <td>{{ c.doctor.full_name }}</td>
+                        <td>{{ c.diagnosis }}</td>
+                        <td><code>{{ c.mongo_note_id|default:"-"|truncatechars:12 }}</code></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
