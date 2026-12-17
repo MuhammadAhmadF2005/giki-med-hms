@@ -1,7 +1,9 @@
+from datetime import date
 from django.contrib import messages
 from django.db import IntegrityError, DatabaseError, transaction
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
 
 from .models import Appointment, Billing, Consultation, Doctor, Patient, Prescription
 from .mongo_client import (
@@ -23,9 +25,15 @@ def dashboard(request):
     return render(request, "hms/dashboard.html", context)
 
 
+@require_http_methods(["GET", "POST"])
 def patient_list(request):
     if request.method == "POST":
         try:
+            dob = date.fromisoformat(request.POST["date_of_birth"])
+            if dob >= date.today():
+                messages.error(request, "Invalid Date of Birth: DOB must be in the past.")
+                return redirect("patient_list")
+
             Patient.objects.create(
                 full_name=request.POST["full_name"],
                 giki_id=request.POST["giki_id"],
@@ -59,9 +67,15 @@ def patient_detail(request, patient_id):
     })
 
 
+@require_http_methods(["GET", "POST"])
 def appointment_list(request):
     if request.method == "POST":
         try:
+            appt_date = date.fromisoformat(request.POST["appointment_date"])
+            if appt_date < date.today():
+                messages.error(request, "Invalid Appointment Date: Cannot schedule an appointment in the past.")
+                return redirect("appointment_list")
+
             Appointment.objects.create(
                 patient_id=request.POST["patient_id"],
                 doctor_id=request.POST["doctor_id"],
@@ -114,11 +128,17 @@ def consultation_list(request):
                 if appt_id:
                     Appointment.objects.filter(appointment_id=appt_id).update(status="Completed")
 
+                temp_f = float(request.POST.get("temperature_f", 98.6))
+                hr_bpm = int(request.POST.get("heart_rate_bpm", 75))
+                if not (90.0 <= temp_f <= 110.0) or not (30 <= hr_bpm <= 220):
+                    messages.error(request, "Invalid Vitals: Temperature must be 90-110 F and Heart Rate 30-220 bpm.")
+                    return redirect("consultation_list")
+
                 symptoms = [s.strip() for s in request.POST.get("symptoms", "").split(",") if s.strip()]
                 vitals = {
-                    "temperature_f": float(request.POST.get("temperature_f", 98.6)),
+                    "temperature_f": temp_f,
                     "blood_pressure": request.POST.get("blood_pressure", "120/80"),
-                    "heart_rate_bpm": int(request.POST.get("heart_rate_bpm", 75)),
+                    "heart_rate_bpm": hr_bpm,
                     "spo2_percent": int(request.POST.get("spo2_percent", 98)),
                 }
                 labs = [l.strip() for l in request.POST.get("lab_recommendations", "").split(",") if l.strip()]
